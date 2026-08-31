@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Win32.SafeHandles;
 
 namespace RecipeManagement.Core;
 
@@ -11,11 +12,31 @@ namespace RecipeManagement.Core;
 public sealed class RecipeManager : IRecipeManager
 {
     // TODO Part A: add your private collection fields here.
+    private readonly Dictionary<int, Recipe> _recipes = new();
+    private readonly List<string> _shoppingList = new();
+    private readonly LinkedList<int> _cookingPlan = new();
+    private readonly Stack<int> _removedRecipes = new();
+    private readonly Queue<string> _pendingInstructions = new();
 
     public RecipeManager(IEnumerable<Recipe> recipes)
     {
         // TODO Part A: validate recipes and build Dictionary<int, Recipe>.
-        _ = recipes;
+
+        ArgumentNullException.ThrowIfNull(recipes);
+
+        foreach (Recipe recipe in recipes)
+        {
+            ValidateOrThrow(recipe, nameof(recipes));
+
+            if (_recipes.ContainsKey(recipe.Id))
+            {
+                throw new ArgumentException($"Duplicate recipe ID already present: {recipe.Id}.", nameof(recipes));
+            }
+            else
+            {
+                _recipes.Add(recipe.Id, recipe);
+            }
+        } 
     }
 
     public int RecipeCount => 0;
@@ -23,6 +44,33 @@ public sealed class RecipeManager : IRecipeManager
     public int CookingPlanCount => 0;
     public int PendingInstructionCount => 0;
     public int RemovedRecipeCount => 0;
+
+/// <summary>
+/// Shared validity check for each recipe, which covers: non-null, positive ID
+/// non-blank title. To be used by constructor and below methods.
+/// </summary>
+
+private static bool IsValid(Recipe recipe) =>
+    recipe.Id > 0 && !string.IsNullOrWhiteSpace(recipe.Title);
+private static void ValidateOrThrow(Recipe recipe, string paramName)
+    {
+        ArgumentNullException.ThrowIfNull(recipe, paramName);
+
+        if (IsValid(recipe))
+        {
+            return;
+        }
+
+        if (recipe.Id <= 0)
+        {
+            throw new ArgumentException($"Recipe ID must be positive integer. Recieved: {recipe.Id}", paramName);
+        }
+
+        if (string.IsNullOrWhiteSpace(recipe.Title))
+            throw new ArgumentException("Cannot be an empty title.");
+    }
+
+// ---------- Recipe Methods Catalogue ----------
 
     public bool AddRecipe(Recipe recipe) =>
         throw new NotImplementedException("Part A: implement AddRecipe.");
