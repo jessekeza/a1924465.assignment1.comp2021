@@ -67,13 +67,25 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
         }
 
         if (string.IsNullOrWhiteSpace(recipe.Title))
-            throw new ArgumentException("Cannot be an empty title.");
+        {
+            throw new ArgumentException("Recipe title cannot be an empty.", paramName);
+            
+        }
     }
 
 // ---------- Recipe Methods Catalogue ----------
 
-    public bool AddRecipe(Recipe recipe) =>
-        throw new NotImplementedException("Part A: implement AddRecipe.");
+    public bool AddRecipe(Recipe recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+
+        if (!IsValid(recipe))
+        {
+            return false;
+        }
+
+        return _recipes.TryAdd(recipe.Id, recipe);
+    }
 
     public Recipe? FindRecipe(int recipeId) =>
         throw new NotImplementedException("Part A: implement FindRecipe.");
