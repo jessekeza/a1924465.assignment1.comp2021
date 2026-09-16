@@ -104,7 +104,7 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
 
     public bool RemoveRecipe(int recipeId)
     {
-        if (!_recipes.ContainsKey(recipeId))
+        if (!_recipes.ContainsKey(recipeId) || _cookingPlan.Contains(recipeId))
         {
             return false;
         }
