@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection.Metadata.Ecma335;
 using Microsoft.Win32.SafeHandles;
 
 namespace RecipeManagement.Core;
@@ -87,21 +89,53 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
         return _recipes.TryAdd(recipe.Id, recipe);
     }
 
-    public Recipe? FindRecipe(int recipeId) =>
-        throw new NotImplementedException("Part A: implement FindRecipe.");
+    public Recipe? FindRecipe(int recipeId)
+    {
+        if (_recipes.TryGetValue(recipeId, out Recipe? recipe))
+        {
+            return recipe;
+        }
+        else
+        {
+            return null;
+        }
+    }
+        
 
-    public bool RemoveRecipe(int recipeId) =>
-        throw new NotImplementedException("Part A: implement RemoveRecipe.");
+    public bool RemoveRecipe(int recipeId)
+    {
+        if (!_recipes.ContainsKey(recipeId))
+        {
+            return false;
+        }
 
-    public int AddIngredientsToShoppingList(int recipeId) =>
-        throw new NotImplementedException("Part A: implement AddIngredientsToShoppingList.");
+        return _recipes.Remove(recipeId);
+    }
+        
 
-    public IReadOnlyList<string> GetShoppingList() =>
-        throw new NotImplementedException("Part A: implement GetShoppingList.");
+// ---------- Shopping List Methods Catalogue ----------
+    public int AddIngredientsToShoppingList(int recipeId)
+    {
+        Recipe? recipe = FindRecipe(recipeId);
+        if (recipe is null)
+        {
+            return 0;
+        }
+        // Appends recipe ingredients onto shopping list
+        _shoppingList.AddRange(recipe.Ingredients);
+        return recipe.Ingredients.Count;
+    }
 
-    public void ClearShoppingList() =>
-        throw new NotImplementedException("Part A: implement ClearShoppingList.");
+    public IReadOnlyList<string> GetShoppingList()
+    {
+        return _shoppingList.AsReadOnly();
+    } 
+    public void ClearShoppingList()
+    {
+        _shoppingList.Clear();
+    }
 
+// ---------- Cooking Plan Methods Catalogue ----------
     public bool AddRecipeToCookingPlan(int recipeId) =>
         throw new NotImplementedException("Part A: implement AddRecipeToCookingPlan.");
 
@@ -117,6 +151,8 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
     public IReadOnlyList<int> GetCookingPlan() =>
         throw new NotImplementedException("Part A: implement GetCookingPlan.");
 
+
+// ---------- Cooking Methods Catalogue ---------- 
     public bool StartCooking(int recipeId) =>
         throw new NotImplementedException("Part A: implement StartCooking.");
 
@@ -126,6 +162,8 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
     public string? CompleteNextInstruction() =>
         throw new NotImplementedException("Part A: implement CompleteNextInstruction.");
 
+
+// ---------- Part B Implementation ----------
     public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
         throw new NotImplementedException("Part B: implement SearchByTitle.");
 
