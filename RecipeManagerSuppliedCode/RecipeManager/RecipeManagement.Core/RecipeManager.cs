@@ -41,11 +41,11 @@ public sealed class RecipeManager : IRecipeManager
         } 
     }
 
-    public int RecipeCount => 0;
-    public int ShoppingItemCount => 0;
-    public int CookingPlanCount => 0;
-    public int PendingInstructionCount => 0;
-    public int RemovedRecipeCount => 0;
+    public int RecipeCount => _recipes.Count;
+    public int ShoppingItemCount => _shoppingList.Count;
+    public int CookingPlanCount => _cookingPlan.Count;
+    public int PendingInstructionCount => _pendingInstructions.Count;
+    public int RemovedRecipeCount => _removedRecipes.Count;
 
 /// <summary>
 /// Shared validity check for each recipe, which covers: non-null, positive ID
@@ -121,7 +121,7 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
         {
             return 0;
         }
-        // Appends recipe ingredients onto shopping list
+        // Appends recipe ingredients onto shopping list 
         _shoppingList.AddRange(recipe.Ingredients);
         return recipe.Ingredients.Count;
     }
