@@ -121,7 +121,6 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
         {
             return 0;
         }
-        // Appends recipe ingredients onto shopping list 
         _shoppingList.AddRange(recipe.Ingredients);
         return recipe.Ingredients.Count;
     }
@@ -136,11 +135,30 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
     }
 
 // ---------- Cooking Plan Methods Catalogue ----------
-    public bool AddRecipeToCookingPlan(int recipeId) =>
-        throw new NotImplementedException("Part A: implement AddRecipeToCookingPlan.");
+    public bool AddRecipeToCookingPlan(int recipeId)
+    {
+        if(FindRecipe(recipeId) is null || _cookingPlan.Contains(recipeId))
+        {
+            return false;
+        }
 
-    public bool RemoveRecipeFromCookingPlan(int recipeId) =>
-        throw new NotImplementedException("Part A: implement RemoveRecipeFromCookingPlan.");
+        _cookingPlan.AddLast(recipeId);
+        return true;
+    }
+
+    public bool RemoveRecipeFromCookingPlan(int recipeId)
+    {
+        LinkedListNode<int> ? node = _cookingPlan.Find(recipeId);
+        if (node is null)
+        {
+            return false;
+        }
+
+        _cookingPlan.Remove(node);
+        
+        return true;
+        // TODO: Push onto removedRecipes Stack<>
+    }
 
     public bool RestoreLastRemovedRecipe() =>
         throw new NotImplementedException("Part A: implement RestoreLastRemovedRecipe.");
