@@ -38,7 +38,7 @@ public sealed class RecipeManager : IRecipeManager
             {
                 _recipes.Add(recipe.Id, recipe);
             }
-        } 
+        }
     }
 
     public int RecipeCount => _recipes.Count;
@@ -47,14 +47,14 @@ public sealed class RecipeManager : IRecipeManager
     public int PendingInstructionCount => _pendingInstructions.Count;
     public int RemovedRecipeCount => _removedRecipes.Count;
 
-/// <summary>
-/// Shared validity check for each recipe, which covers: non-null, positive ID
-/// non-blank title. To be used by constructor and below methods.
-/// </summary>
+    /// <summary>
+    /// Shared validity check for each recipe, which covers: non-null, positive ID
+    /// non-blank title. To be used by constructor and below methods.
+    /// </summary>
 
-private static bool IsValid(Recipe recipe) =>
-    recipe.Id > 0 && !string.IsNullOrWhiteSpace(recipe.Title);
-private static void ValidateOrThrow(Recipe recipe, string paramName)
+    private static bool IsValid(Recipe recipe) =>
+        recipe.Id > 0 && !string.IsNullOrWhiteSpace(recipe.Title);
+    private static void ValidateOrThrow(Recipe recipe, string paramName)
     {
         ArgumentNullException.ThrowIfNull(recipe, paramName);
 
@@ -71,11 +71,11 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
         if (string.IsNullOrWhiteSpace(recipe.Title))
         {
             throw new ArgumentException("Recipe title cannot be an empty.", paramName);
-            
+
         }
     }
 
-// ---------- Recipe Methods Catalogue ----------
+    // ---------- Recipe Methods Catalogue ----------
 
     public bool AddRecipe(Recipe recipe)
     {
@@ -100,7 +100,7 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
             return null;
         }
     }
-        
+
 
     public bool RemoveRecipe(int recipeId)
     {
@@ -111,9 +111,9 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
 
         return _recipes.Remove(recipeId);
     }
-        
 
-// ---------- Shopping List Methods Catalogue ----------
+
+    // ---------- Shopping List Methods Catalogue ----------
     public int AddIngredientsToShoppingList(int recipeId)
     {
         Recipe? recipe = FindRecipe(recipeId);
@@ -128,16 +128,16 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
     public IReadOnlyList<string> GetShoppingList()
     {
         return _shoppingList.AsReadOnly();
-    } 
+    }
     public void ClearShoppingList()
     {
         _shoppingList.Clear();
     }
 
-// ---------- Cooking Plan Methods Catalogue ----------
+    // ---------- Cooking Plan Methods Catalogue ----------
     public bool AddRecipeToCookingPlan(int recipeId)
     {
-        if(FindRecipe(recipeId) is null || _cookingPlan.Contains(recipeId))
+        if (FindRecipe(recipeId) is null || _cookingPlan.Contains(recipeId))
         {
             return false;
         }
@@ -148,7 +148,7 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
 
     public bool RemoveRecipeFromCookingPlan(int recipeId)
     {
-        LinkedListNode<int> ? node = _cookingPlan.Find(recipeId);
+        LinkedListNode<int>? node = _cookingPlan.Find(recipeId);
         if (node is null)
         {
             return false;
@@ -179,25 +179,52 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
 
     public int? PeekLastRemovedRecipe()
     {
+        if (_removedRecipes.Count == 0)
+        {
+            return null;
+        }
+
         return _removedRecipes.Peek();
     }
 
-    public IReadOnlyList<int> GetCookingPlan() =>
-        throw new NotImplementedException("Part A: implement GetCookingPlan.");
+    public IReadOnlyList<int> GetCookingPlan()
+    {
+        return _cookingPlan.ToList().AsReadOnly();
+    }
 
 
-// ---------- Cooking Methods Catalogue ---------- 
-    public bool StartCooking(int recipeId) =>
-        throw new NotImplementedException("Part A: implement StartCooking.");
+    // ---------- Cooking Methods Catalogue ---------- 
+    public bool StartCooking(int recipeId)
+    {
+        Recipe? recipe = FindRecipe(recipeId);
 
-    public string? PeekNextInstruction() =>
-        throw new NotImplementedException("Part A: implement PeekNextInstruction.");
+        if (recipe is null)
+        {
+            return false;
+        }
 
-    public string? CompleteNextInstruction() =>
-        throw new NotImplementedException("Part A: implement CompleteNextInstruction.");
+        _pendingInstructions.Clear();
+        foreach (string instruction in recipe.Instructions)
+        {
+            _pendingInstructions.Enqueue(instruction);
+        }
+
+        return true;
+    }
+
+    public string? PeekNextInstruction()
+    {
+        return _pendingInstructions.Peek();
+    }
+
+    public string? CompleteNextInstruction()
+
+    {
+        return _pendingInstructions.Dequeue();
+    }
 
 
-// ---------- Part B Implementation ----------
+    // ---------- Part B Implementation ----------
     public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
         throw new NotImplementedException("Part B: implement SearchByTitle.");
 
