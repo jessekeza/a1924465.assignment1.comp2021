@@ -73,4 +73,114 @@ public sealed class RecipeManagerTests
         Assert.Same(newRecipe, manager.FindRecipe(30));
         Assert.Equal(3, manager.RecipeCount);
     }
+
+    [Fact]
+    public void AddRecipe_Null_ThrowsArgumentNullException()
+    {
+        var manager = CreateManager();
+
+        Assert.Throws<ArgumentNullException>(() => manager.AddRecipe(null!)); // null! used to suppress null warning argument
+    }
+
+    [Fact]
+    public void AddRecipe_DuplicateID_ReturnsFalse()
+    {
+        var manager = CreateManager();
+        var duplicateRecipe = new Recipe { Id = 10, Title = "Different Recipe A" };
+
+        bool result = manager.AddRecipe(duplicateRecipe);
+
+        Assert.False(result);
+        Assert.Equal("Recipe A", manager.FindRecipe(10)?.Title);
+        Assert.Equal(2, manager.RecipeCount);
+    }
+
+    [Fact]
+    public void FineRecipe_MisssingId_ReturnsNull()
+    {
+        var manager = CreateManager();
+
+        Recipe? result = manager.FindRecipe(100);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void AddIngredientsToShoppingList()
+    {
+        var manager = CreateManager();
+
+        int added = manager.AddIngredientsToShoppingList(10);
+
+        Assert.Equal(1, added);
+        Assert.Equal(new[] { "1 apple"}, manager.GetShoppingList());
+    }
+
+    [Fact]
+    public void ClearShoppingList_WorksProperly()
+    {
+        var manager = CreateManager();
+        manager.AddIngredientsToShoppingList(10);
+
+        manager.ClearShoppingList();
+
+        Assert.Empty(manager.GetShoppingList());
+        Assert.Equal(0, manager.ShoppingItemCount);
+    }
+
+    [Fact]
+    public void AddRecipeToCookingPlan_Duplicate_ReturnsFalse()
+    {
+        var manager = CreateManager();
+        manager.AddRecipeToCookingPlan(10);
+
+        bool result = manager.AddRecipeToCookingPlan(10);
+
+        Assert.False(result);
+        Assert.Equal(1, manager.CookingPlanCount);
+
+    }
+
+    [Fact]
+    public void RestoreLastRemovedRecipe_EmptyStack_ReturnsFalse()
+    {
+        var manager = CreateManager();
+
+        bool result = manager.RestoreLastRemovedRecipe();
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public void CompleteNextInstruction_EmptyQueue_ReturnsNull()
+    {
+        var manager = CreateManager();
+
+        string? result = manager.CompleteNextInstruction();
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void RemoveRecipe_IfInCookingPlan_ReturnsFalse()
+    {
+        var manager = CreateManager();
+        manager.AddRecipeToCookingPlan(10);
+
+        bool result = manager.RemoveRecipe(10);
+
+        Assert.False(result);
+        Assert.NotNull(manager.FindRecipe(10));
+    }
+
+    [Fact]
+    public void StartCooking_WithNoInstructions_ReturnsFalse()
+    {
+        var manager = CreateManager();
+
+        bool result = manager.StartCooking(20);
+
+        Assert.False(result);
+    }
+
 }
