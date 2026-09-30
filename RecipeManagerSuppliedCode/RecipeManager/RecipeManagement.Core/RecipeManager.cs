@@ -155,13 +155,27 @@ private static void ValidateOrThrow(Recipe recipe, string paramName)
         }
 
         _cookingPlan.Remove(node);
-        
+        _removedRecipes.Push(recipeId);
         return true;
-        // TODO: Push onto removedRecipes Stack<>
+
     }
 
-    public bool RestoreLastRemovedRecipe() =>
-        throw new NotImplementedException("Part A: implement RestoreLastRemovedRecipe.");
+    public bool RestoreLastRemovedRecipe()
+    {
+        if (_removedRecipes.Count == 0)
+        {
+            return false;
+        }
+
+        int recipeId = _removedRecipes.Pop();
+        if (FindRecipe(recipeId) is null || _cookingPlan.Contains(recipeId))
+        {
+            return false;
+        }
+
+        _cookingPlan.AddLast(recipeId);
+        return true;
+    }
 
     public int? PeekLastRemovedRecipe() =>
         throw new NotImplementedException("Part A: implement PeekLastRemovedRecipe.");
