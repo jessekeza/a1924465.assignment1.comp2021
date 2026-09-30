@@ -214,12 +214,20 @@ public sealed class RecipeManager : IRecipeManager
 
     public string? PeekNextInstruction()
     {
+        if (_pendingInstructions.Count == 0)
+        {
+            return null;
+        }
         return _pendingInstructions.Peek();
     }
 
     public string? CompleteNextInstruction()
 
     {
+        if (_pendingInstructions.Count == 0)
+        {
+            return null;
+        }
         return _pendingInstructions.Dequeue();
     }
 

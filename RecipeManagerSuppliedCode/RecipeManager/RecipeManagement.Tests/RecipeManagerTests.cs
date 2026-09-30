@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Reflection;
 using RecipeManagement.Core;
+using Xunit;
 
 namespace RecipeManagement.Tests;
 
@@ -56,5 +58,19 @@ public sealed class RecipeManagerTests
                 Title = "Recipe B"
             }
         });
+    }
+
+    // ---------------------- My Tests ----------------------
+    [Fact]
+    public void AddRecipe_WhenValid_ReturnsTrue()
+    {
+        var manager = CreateManager();
+        var newRecipe = new Recipe{Id = 30, Title = "Recipe C"};
+
+        bool result = manager.AddRecipe(newRecipe);
+
+        Assert.True(result);
+        Assert.Same(newRecipe, manager.FindRecipe(30));
+        Assert.Equal(3, manager.RecipeCount);
     }
 }
