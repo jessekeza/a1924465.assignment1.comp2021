@@ -198,7 +198,7 @@ public sealed class RecipeManager : IRecipeManager
     {
         Recipe? recipe = FindRecipe(recipeId);
 
-        if (recipe is null)
+        if (recipe is null || recipe.Instructions.Count == 0)
         {
             return false;
         }
