@@ -65,7 +65,7 @@ public sealed class RecipeManagerTests
     public void AddRecipe_WhenValid_ReturnsTrue()
     {
         var manager = CreateManager();
-        var newRecipe = new Recipe{Id = 30, Title = "Recipe C"};
+        var newRecipe = new Recipe { Id = 30, Title = "Recipe C" };
 
         bool result = manager.AddRecipe(newRecipe);
 
@@ -113,7 +113,7 @@ public sealed class RecipeManagerTests
         int added = manager.AddIngredientsToShoppingList(10);
 
         Assert.Equal(1, added);
-        Assert.Equal(new[] { "1 apple"}, manager.GetShoppingList());
+        Assert.Equal(new[] { "1 apple" }, manager.GetShoppingList());
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class RecipeManagerTests
 
 
     // < --------------- Part B Tests --------------- >
-    
+
     [Fact]
     public void AddSavedRecipe_ExistingRecipe_ReturnsTrue()
     {
@@ -232,5 +232,65 @@ public sealed class RecipeManagerTests
         Assert.Equal(new[] { 10 }, manager.GetSavedRecipes());
     }
 
+    [Fact]
+    public void RemoveSavedRecipe_SavedRecipe_ReturnsTrueAndIsRemoved()
+    {
+        var manager = CreateManager();
+        manager.AddSavedRecipe(10);
 
+        bool result = manager.RemoveSavedRecipe(10);
+
+        Assert.True(result);
+        Assert.False(manager.IsRecipeSaved(10));
+        Assert.Empty(manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void RemoveSavedRecipe_NotAdded_ReturnsFalse()
+    {
+        var manager = CreateManager();
+
+        bool result = manager.RemoveSavedRecipe(10);
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public void RemoveSavedRecipe_DoesNotAffectOtherRecipesSaved()
+    {
+        var manager = CreateManager();
+        manager.AddSavedRecipe(10);
+        manager.AddSavedRecipe(20);
+
+        manager.RemoveSavedRecipe(10);
+
+        Assert.True(manager.IsRecipeSaved(20));
+        Assert.Equal(new[] { 20 }, manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void IsRecipeSaved_NothingSaved_ReturnsFalse()
+    {
+        var manager = CreateManager();
+
+        Assert.False(manager.IsRecipeSaved(10));
+    }
+
+    [Fact]
+    public void GetSavedRecipes_NothingSaved_ReturnsEmptyList()
+    {
+        var manager = CreateManager();
+
+        Assert.Empty(manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void GetSavedRecipes_AddedOutOfOrder_ReturnsAscendingOrder()
+    {
+        var manager = CreateManager();
+        manager.AddSavedRecipe(20);
+        manager.AddSavedRecipe(10);
+
+        Assert.Equal(new[] { 10, 20 }, manager.GetSavedRecipes());
+    }
 }
