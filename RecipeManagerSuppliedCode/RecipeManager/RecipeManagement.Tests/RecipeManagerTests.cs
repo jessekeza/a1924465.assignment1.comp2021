@@ -183,4 +183,54 @@ public sealed class RecipeManagerTests
         Assert.False(result);
     }
 
+
+    // < --------------- Part B Tests --------------- >
+    
+    [Fact]
+    public void AddSavedRecipe_ExistingRecipe_ReturnsTrue()
+    {
+        var manager = CreateManager();
+
+        bool result = manager.AddSavedRecipe(10);
+
+        Assert.True(result);
+        Assert.True(manager.IsRecipeSaved(10));
+        Assert.Equal(new[] { 10 }, manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void AddSavedRecipe_MissingRecipe_ReturnsFalse()
+    {
+        var manager = CreateManager();
+
+        bool result = manager.AddSavedRecipe(99);
+
+        Assert.False(result);
+        Assert.False(manager.IsRecipeSaved(99));
+        Assert.Empty(manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void AddSavedRecipe_NonPositiveId_ReturnsFalse()
+    {
+        var manager = CreateManager();
+
+        Assert.False(manager.AddSavedRecipe(0));
+        Assert.False(manager.AddSavedRecipe(-5));
+        Assert.Empty(manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void AddSavedRecipe_Duplicate_ReturnsFalseAndOnlyStoredOnce()
+    {
+        var manager = CreateManager();
+        manager.AddSavedRecipe(10);
+
+        bool result = manager.AddSavedRecipe(10);
+
+        Assert.False(result);
+        Assert.Equal(new[] { 10 }, manager.GetSavedRecipes());
+    }
+
+
 }

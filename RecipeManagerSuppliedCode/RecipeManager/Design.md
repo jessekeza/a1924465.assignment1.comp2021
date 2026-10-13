@@ -4,7 +4,7 @@ Complete this document for **Part B**.
 
 ## 1. Saved recipe collection
 
-Name the C# collection you selected for the saved/favourite feature and explain why it suits add, remove, duplicate prevention and membership checks.
+Saved Recipe Collection: I used SortedSet<int> for saved recipe IDs, as it enforces uniqueness so I'm able to add to without the worry of creating duplicate check, as well as the removing and finding (contains) mapping directly to the requirements,
 
 ## 2. Integration
 
