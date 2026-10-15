@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Metadata.Ecma335;
+using System.Text.RegularExpressions;
 using Microsoft.Win32.SafeHandles;
 
 namespace RecipeManagement.Core;
@@ -231,14 +232,29 @@ public sealed class RecipeManager : IRecipeManager
 
 
     // ---------- Part B Implementation ----------
-    public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByTitle.");
+    public IReadOnlyList<Recipe> SearchByTitle(string searchText)
+    {
+        ArgumentNullException.ThrowIfNull(searchText);
 
-    public IReadOnlyList<Recipe> SearchByIngredient(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByIngredient.");
+        // _recipes.Values returns the recipes without key values | Query returns matched titles (case-insensitive)
+        return _recipes.Values.Where(recipe => recipe.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase)).ToList().AsReadOnly();
+    }
 
-    public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count) =>
-        throw new NotImplementedException("Part B: implement GetHighestProteinRecipes.");
+    public IReadOnlyList<Recipe> SearchByIngredient(string searchText)
+    {
+        ArgumentNullException.ThrowIfNull(searchText);
+
+        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase))).ToList().AsReadOnly();
+    }
+    public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count)
+    {
+        if (count < 0)
+        {
+            return Array.Empty<Recipe>();
+        }
+
+        return _recipes.Values.Where(recipe => recipe.Nutrition?.ProteinG != null).OrderByDescending(recipe => recipe.Nutrition?.ProteinG).Take(count).ToList().AsReadOnly();
+    }
 
     public bool AddSavedRecipe(int recipeId)
     {
@@ -262,4 +278,5 @@ public sealed class RecipeManager : IRecipeManager
     public IReadOnlyList<int> GetSavedRecipes()
     {
         return _savedRecipes.ToList().AsReadOnly();
-    }}
+    }
+}
