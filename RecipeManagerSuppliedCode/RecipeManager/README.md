@@ -1,40 +1,37 @@
-# Recipe Management System — Student Starter
+# Recipe Management System
 
-Starter repository for Parts A and B. Implement `RecipeManager` in Core; the Application menu and JSON loader are supplied.
+A console recipe manager for COMP2021 Software Development Practice Assignment (Part A & B)
 
-## What is supplied
+## Requirements
+- .NET 10 SDK
 
-- `RecipeManagement.Core/Models/` — recipe model classes
-- `RecipeManagement.Core/RecipeLoader.cs` — reads `data/recipes.json`
-- `RecipeManagement.Core/IRecipeManager.cs` — public API
-- `RecipeManagement.Application/` — console menu (options labelled PartA / PartB)
-- `RecipeManagement.Tests/` — example tests
-- `data/recipes.json` — recipe dataset
+## Operations
 
-## What you implement
+### Build
+`dotnet build`
 
-**Part A** — `RecipeManager.cs` using:
+### Test
+`dotnet test`
 
-- `Dictionary<int, Recipe>`
-- `List<string>`
-- `LinkedList<int>`
-- `Stack<int>`
-- `Queue<string>`
+### Run
+`dotnet run --project RecipeManagement.Application`
 
-**Part B** — LINQ searches, protein report, saved-recipe collection, `Design.md`, and more tests.
+## Projects
 
-## Build and run
+- `RecipeManagement.Core` : the `RecipeManager` implementation, models and the JSON loader
+- `RecipeManagement.Application` : the console menu
+- `RecipeManagement.Tests` : xUnit tests for Part A and Part B
 
-Open `StudentPackage/RecipeManagement.sln`:
+## Part A/B Implementations
 
-```bash
-dotnet build
-dotnet test
-dotnet run --project RecipeManagement.Application -- data/recipes.json
-```
+**Part A:**
+- `Dictionary<int, Recipe>` Recipe Catalogue
+- `List<string>` Shopping List
+- `LinkedList<int>` Cooking Plan
+- `Stack<int>` Removed Recipes
+- `Queue<string>` Cooking Instructions
 
-Until you implement `RecipeManager`, menu options print a **Not implemented** message.
-
-## AI acknowledgement
-
-Include the required AI acknowledgement statement in your submission as described in the assignment specification.
+**Part B:**
+- Case-insensitive LINQ searches (by title and ingredient)
+- Protein report
+- `SortedSet<int>` Saved Recipe
