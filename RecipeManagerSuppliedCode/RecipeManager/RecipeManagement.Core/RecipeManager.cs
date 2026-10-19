@@ -10,7 +10,7 @@ namespace RecipeManagement.Core;
 /// <summary>
 /// Implement this class using the five Part A collections as private fields:
 /// Dictionary&lt;int, Recipe&gt;, List&lt;string&gt;, LinkedList&lt;int&gt;,
-/// Stack&lt;int&gt; and Queue&lt;string&gt;.
+/// Stack&lt;int&gt; and Queue&lt;string&gt;. Part B adds a SortedSet&lt;int&gt; of saved recipe IDs plus LINQ
 /// </summary>
 public sealed class RecipeManager : IRecipeManager
 {
@@ -244,11 +244,13 @@ public sealed class RecipeManager : IRecipeManager
     {
         ArgumentNullException.ThrowIfNull(searchText);
 
-        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase))).ToList().AsReadOnly();
+        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => 
+        ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+        .ToList().AsReadOnly();
     }
     public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count)
     {
-        if (count < 0)
+        if (count <= 0)
         {
             return Array.Empty<Recipe>();
         }
