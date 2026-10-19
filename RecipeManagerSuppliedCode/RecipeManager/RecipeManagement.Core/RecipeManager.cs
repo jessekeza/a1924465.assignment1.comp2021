@@ -236,15 +236,16 @@ public sealed class RecipeManager : IRecipeManager
     {
         ArgumentNullException.ThrowIfNull(searchText);
 
-        // _recipes.Values returns the recipes without key values | Query returns matched titles (case-insensitive)
-        return _recipes.Values.Where(recipe => recipe.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase)).ToList().AsReadOnly();
+        return _recipes.Values
+            .Where(recipe => recipe.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase)) //keep titles containing the text, ignoring case
+            .ToList().AsReadOnly();
     }
 
     public IReadOnlyList<Recipe> SearchByIngredient(string searchText)
     {
         ArgumentNullException.ThrowIfNull(searchText);
 
-        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => 
+        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => //keep a recipe if ANY ingredient line contains the text, ingnoring case
         ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
         .ToList().AsReadOnly();
     }
@@ -252,10 +253,13 @@ public sealed class RecipeManager : IRecipeManager
     {
         if (count <= 0)
         {
-            return Array.Empty<Recipe>();
+            return Array.Empty<Recipe>(); //zero or negative count return an empty array
         }
 
-        return _recipes.Values.Where(recipe => recipe.Nutrition?.ProteinG != null).OrderByDescending(recipe => recipe.Nutrition?.ProteinG).Take(count).ToList().AsReadOnly();
+        return _recipes.Values.Where(recipe => recipe.Nutrition?.ProteinG != null) //drops recipes with no nutrition or proteinG; nutrition can be null
+        .OrderByDescending(recipe => recipe.Nutrition?.ProteinG) //orders by largest protein first
+        .Take(count) //take as many as count, fewer is fine
+        .ToList().AsReadOnly();
     }
 
     public bool AddSavedRecipe(int recipeId)
