@@ -64,12 +64,12 @@ public sealed class RecipeManager : IRecipeManager
 
         if (recipe.Id <= 0)
         {
-            throw new ArgumentException($"Recipe ID must be positive integer. Recieved: {recipe.Id}", paramName);
+            throw new ArgumentException($"Recipe ID must be positive integer. Received: {recipe.Id}", paramName);
         }
 
         if (string.IsNullOrWhiteSpace(recipe.Title))
         {
-            throw new ArgumentException("Recipe title cannot be an empty.", paramName);
+            throw new ArgumentException("Recipe title cannot be empty.", paramName);
 
         }
     }
@@ -243,9 +243,12 @@ public sealed class RecipeManager : IRecipeManager
 
     public IReadOnlyList<Recipe> SearchByIngredient(string searchText)
     {
-        ArgumentNullException.ThrowIfNull(searchText);
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            return _recipes.Values.ToList().AsReadOnly();
+        }
 
-        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => //keep a recipe if ANY ingredient line contains the text, ingnoring case
+        return _recipes.Values.Where(recipe => recipe.Ingredients.Any(ingredient => //keep a recipe if ANY ingredient line contains the text, case-insensitive
         ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
         .ToList().AsReadOnly();
     }
