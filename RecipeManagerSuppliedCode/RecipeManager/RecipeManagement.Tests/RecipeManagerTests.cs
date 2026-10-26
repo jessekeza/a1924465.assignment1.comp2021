@@ -96,7 +96,7 @@ public sealed class RecipeManagerTests
     }
 
     [Fact]
-    public void FineRecipe_MisssingId_ReturnsNull()
+    public void FindRecipe_MissingId_ReturnsNull()
     {
         var manager = CreateManager();
 
